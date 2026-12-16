@@ -23,7 +23,10 @@
         <select id="gameMode">
             <option value="classic">Classic</option>
             <option value="speed">Speed Rush</option>
+            <option value="super">SUPER RUSH</option>
             <option value="crazy">Crazy Bounce</option>
+            <option value="gravity">Gravity Ball</option>
+            <option value="random">Random Speed</option>
         </select>
 
         <select id="difficulty">
@@ -62,5 +65,31 @@
 
     <div class="mobile-controls">
 
-        <div class="player-controls" id="player1Controls">
-            <h3>PLAYER 
+        <div class="player-controls">
+            <h3>PLAYER 1</h3>
+            <button id="p1up">▲</button>
+            <button id="p1down">▼</button>
+        </div>
+
+        <div class="player-controls" id="player2Controls">
+            <h3>PLAYER 2</h3>
+            <button id="p2up">▲</button>
+            <button id="p2down">▼</button>
+        </div>
+
+    </div>
+
+    <div class="instructions">
+        <p>PLAYER 1: W / S</p>
+        <p>PLAYER 2: ↑ / ↓</p>
+        <p>FIRST TO 5 POINTS WINS A ROUND</p>
+        <p>FIRST TO 2 ROUNDS WINS THE MATCH</p>
+        <p>ON MOBILE: DRAG YOUR FINGER OR USE THE BUTTONS</p>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

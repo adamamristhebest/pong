@@ -1,6 +1,6 @@
-// ==========================================
-// PONG PRO
-// ==========================================
+// ========================================
+// PONG PRO - COMPLETE GAME
+// ========================================
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -25,7 +25,7 @@ const rounds2Text = $("rounds2");
 
 const player2Controls = $("player2Controls");
 
-// GAME SETTINGS
+// SETTINGS
 const PADDLE_WIDTH = 10;
 const PADDLE_HEIGHT = 55;
 const BALL_SIZE = 12;
@@ -33,7 +33,7 @@ const BALL_SIZE = 12;
 const WIN_POINTS = 5;
 const WIN_ROUNDS = 2;
 
-// GAME OBJECTS
+// PADDLES
 const paddle1 = {
     x: 35,
     y: H / 2 - PADDLE_HEIGHT / 2,
@@ -50,6 +50,7 @@ const paddle2 = {
     speed: 7
 };
 
+// BALL
 const ball = {
     x: W / 2,
     y: H / 2,
@@ -70,67 +71,68 @@ let running = false;
 let paused = false;
 let matchFinished = false;
 
-// INPUT
+// CONTROLS
 const keys = {};
 const activeTouches = new Map();
 
-// ==========================================
-// KEYBOARD
-// ==========================================
+// ========================================
+// SPEED SETTINGS
+// ========================================
 
-document.addEventListener("keydown", e => {
+function getBaseSpeed() {
 
-    const key = e.key.toLowerCase();
+    switch (gameMode.value) {
 
-    if (["arrowup", "arrowdown", " "].includes(key)) {
-        e.preventDefault();
+        case "speed":
+            return 9;
+
+        case "super":
+            return 15;
+
+        case "crazy":
+            return 7;
+
+        case "gravity":
+            return 6;
+
+        case "random":
+            return 7;
+
+        default:
+            return 5;
     }
 
-    keys[key] = true;
+}
 
-});
-
-document.addEventListener("keyup", e => {
-    keys[e.key.toLowerCase()] = false;
-});
-
-window.addEventListener("blur", () => {
-    Object.keys(keys).forEach(key => keys[key] = false);
-});
-
-// ==========================================
-// BALL RESET
-// ==========================================
+// ========================================
+// RESET BALL
+// ========================================
 
 function resetBall(direction = 1) {
 
     ball.x = W / 2;
     ball.y = H / 2;
 
-    const baseSpeed = getBaseSpeed();
+    ball.speedX = getBaseSpeed() * direction;
 
-    ball.speedX = baseSpeed * direction;
-    ball.speedY = (Math.random() < 0.5 ? -1 : 1) * 3;
+    let verticalSpeed = 3;
 
-}
+    if (gameMode.value === "super") {
+        verticalSpeed = 7;
+    }
 
-// ==========================================
-// SPEED SETTINGS
-// ==========================================
+    if (gameMode.value === "random") {
+        verticalSpeed = 3 + Math.random() * 5;
+    }
 
-function getBaseSpeed() {
-
-    if (gameMode.value === "speed") return 8;
-
-    if (gameMode.value === "crazy") return 6;
-
-    return 5;
+    ball.speedY =
+        (Math.random() < 0.5 ? -1 : 1) * verticalSpeed;
 
 }
 
-// ==========================================
+// ========================================
 // RESET ROUND
-// ==========================================
+// ========================================
 
 function resetRound() {
 
@@ -147,9 +149,9 @@ function resetRound() {
 
 }
 
-// ==========================================
-// START
-// ==========================================
+// ========================================
+// START GAME
+// ========================================
 
 $("start").addEventListener("click", () => {
 
@@ -164,9 +166,9 @@ $("start").addEventListener("click", () => {
 
 });
 
-// ==========================================
-// PAUSE
-// ==========================================
+// ========================================
+// PAUSE GAME
+// ========================================
 
 $("pause").addEventListener("click", () => {
 
@@ -178,9 +180,9 @@ $("pause").addEventListener("click", () => {
 
 });
 
-// ==========================================
-// RESTART
-// ==========================================
+// ========================================
+// RESTART MATCH
+// ========================================
 
 function restartMatch() {
 
@@ -190,12 +192,15 @@ function restartMatch() {
     rounds1 = 0;
     rounds2 = 0;
 
+    score1Text.textContent = 0;
+    score2Text.textContent = 0;
+
     rounds1Text.textContent = 0;
     rounds2Text.textContent = 0;
 
-    matchFinished = false;
     running = false;
     paused = false;
+    matchFinished = false;
 
     resetRound();
 
@@ -205,9 +210,39 @@ function restartMatch() {
 
 $("restart").addEventListener("click", restartMatch);
 
-// ==========================================
+// ========================================
+// KEYBOARD CONTROLS
+// ========================================
+
+document.addEventListener("keydown", e => {
+
+    const key = e.key.toLowerCase();
+
+    if (["arrowup", "arrowdown", " "].includes(key)) {
+        e.preventDefault();
+    }
+
+    keys[key] = true;
+
+});
+
+document.addEventListener("keyup", e => {
+
+    keys[e.key.toLowerCase()] = false;
+
+});
+
+window.addEventListener("blur", () => {
+
+    Object.keys(keys).forEach(key => {
+        keys[key] = false;
+    });
+
+});
+
+// ========================================
 // PADDLE MOVEMENT
-// ==========================================
+// ========================================
 
 function clampPaddle(paddle) {
 
@@ -241,9 +276,9 @@ function movePaddles() {
 
 }
 
-// ==========================================
+// ========================================
 // AI
-// ==========================================
+// ========================================
 
 function moveAI() {
 
@@ -269,15 +304,15 @@ function moveAI() {
 
     const target =
         ball.y + ball.size / 2 +
-        Math.sin(ball.x * 0.01) * error * 0.15;
+        (Math.random() - 0.5) * error;
 
     const center = paddle2.y + PADDLE_HEIGHT / 2;
 
-    if (center < target - error) {
+    if (center < target - 10) {
         paddle2.y += speed;
     }
 
-    else if (center > target + error) {
+    else if (center > target + 10) {
         paddle2.y -= speed;
     }
 
@@ -285,16 +320,28 @@ function moveAI() {
 
 }
 
-// ==========================================
+// ========================================
 // BALL MOVEMENT
-// ==========================================
+// ========================================
 
 function moveBall() {
 
     ball.x += ball.speedX;
     ball.y += ball.speedY;
 
-    // TOP AND BOTTOM
+    // GRAVITY MODE
+    if (gameMode.value === "gravity") {
+
+        ball.speedY += 0.12;
+
+        ball.speedY = Math.max(
+            -12,
+            Math.min(12, ball.speedY)
+        );
+
+    }
+
+    // TOP WALL
     if (ball.y <= 0) {
 
         ball.y = 0;
@@ -302,6 +349,7 @@ function moveBall() {
 
     }
 
+    // BOTTOM WALL
     if (ball.y + ball.size >= H) {
 
         ball.y = H - ball.size;
@@ -339,37 +387,65 @@ function moveBall() {
 
     }
 
-    // PLAYER 2 SCORES
-    if (ball.x + ball.size < 0) {
+    // GOAL OPENING
+    const goalTop = H / 2 - 65;
+    const goalBottom = H / 2 + 65;
 
-        score2++;
+    const ballCenter = ball.y + ball.size / 2;
 
-        updateScores();
+    const insideGoal =
+        ballCenter >= goalTop &&
+        ballCenter <= goalBottom;
 
-        if (!checkRoundWinner()) {
-            resetBall(1);
+    // LEFT WALL
+    if (ball.x <= 0) {
+
+        if (insideGoal) {
+
+            score2++;
+
+            updateScores();
+
+            if (!checkRoundWinner()) {
+                resetBall(1);
+            }
+
+        } else {
+
+            ball.x = 0;
+            ball.speedX = Math.abs(ball.speedX);
+
         }
 
     }
 
-    // PLAYER 1 SCORES
-    if (ball.x > W) {
+    // RIGHT WALL
+    if (ball.x + ball.size >= W) {
 
-        score1++;
+        if (insideGoal) {
 
-        updateScores();
+            score1++;
 
-        if (!checkRoundWinner()) {
-            resetBall(-1);
+            updateScores();
+
+            if (!checkRoundWinner()) {
+                resetBall(-1);
+            }
+
+        } else {
+
+            ball.x = W - ball.size;
+            ball.speedX = -Math.abs(ball.speedX);
+
         }
 
     }
 
 }
 
-// ==========================================
-// BOUNCE
-// ==========================================
+// ========================================
+// BALL BOUNCE
+// ========================================
 
 function bounceBall(paddle, direction) {
 
@@ -379,36 +455,54 @@ function bounceBall(paddle, direction) {
         (ball.y + ball.size / 2 - center) /
         (paddle.height / 2);
 
-    const modeSpeed = getBaseSpeed();
-
-    let verticalSpeed = hit * 6;
+    let verticalSpeed = hit * 7;
 
     if (gameMode.value === "crazy") {
 
-        verticalSpeed += (Math.random() - 0.5) * 5;
+        verticalSpeed += (Math.random() - 0.5) * 7;
 
     }
 
-    let horizontalSpeed = modeSpeed;
+    let horizontalSpeed = getBaseSpeed();
 
     if (gameMode.value === "speed") {
 
         horizontalSpeed = Math.min(
             Math.abs(ball.speedX) * 1.08,
-            14
+            16
         );
+
+    }
+
+    if (gameMode.value === "super") {
+
+        horizontalSpeed = Math.min(
+            Math.abs(ball.speedX) * 1.12,
+            24
+        );
+
+    }
+
+    if (gameMode.value === "random") {
+
+        horizontalSpeed = 5 + Math.random() * 10;
+
+        verticalSpeed += (Math.random() - 0.5) * 5;
 
     }
 
     ball.speedX = horizontalSpeed * direction;
 
-    ball.speedY = Math.max(-10, Math.min(10, verticalSpeed));
+    ball.speedY = Math.max(
+        -12,
+        Math.min(12, verticalSpeed)
+    );
 
 }
 
-// ==========================================
-// SCORE
-// ==========================================
+// ========================================
+// UPDATE SCORES
+// ========================================
 
 function updateScores() {
 
@@ -417,9 +511,9 @@ function updateScores() {
 
 }
 
-// ==========================================
+// ========================================
 // ROUND WINNER
-// ==========================================
+// ========================================
 
 function checkRoundWinner() {
 
@@ -432,6 +526,7 @@ function checkRoundWinner() {
     if (score1 >= WIN_POINTS) {
 
         rounds1++;
+
         rounds1Text.textContent = rounds1;
 
         if (rounds1 >= WIN_ROUNDS) {
@@ -446,14 +541,14 @@ function checkRoundWinner() {
 
         }
 
-    }
-
-    else {
+    } else {
 
         rounds2++;
+
         rounds2Text.textContent = rounds2;
 
-        const winner = mode.value === "ai" ? "AI" : "PLAYER 2";
+        const winner =
+            mode.value === "ai" ? "AI" : "PLAYER 2";
 
         if (rounds2 >= WIN_ROUNDS) {
 
@@ -473,9 +568,9 @@ function checkRoundWinner() {
 
 }
 
-// ==========================================
+// ========================================
 // MATCH WINNER
-// ==========================================
+// ========================================
 
 function finishMatch(winner) {
 
@@ -487,9 +582,9 @@ function finishMatch(winner) {
 
 }
 
-// ==========================================
+// ========================================
 // DRAW FIELD
-// ==========================================
+// ========================================
 
 function drawField() {
 
@@ -514,13 +609,19 @@ function drawField() {
     ctx.lineWidth = 4;
 
     ctx.strokeRect(0, H / 2 - 65, 8, 130);
-    ctx.strokeRect(W - 8, H / 2 - 65, 8, 130);
+
+    ctx.strokeRect(
+        W - 8,
+        H / 2 - 65,
+        8,
+        130
+    );
 
 }
 
-// ==========================================
+// ========================================
 // DRAW PADDLES
-// ==========================================
+// ========================================
 
 function drawPaddles() {
 
@@ -550,9 +651,9 @@ function drawPaddles() {
 
 }
 
-// ==========================================
+// ========================================
 // DRAW BALL
-// ==========================================
+// ========================================
 
 function drawBall() {
 
@@ -572,9 +673,9 @@ function drawBall() {
 
 }
 
-// ==========================================
+// ========================================
 // DRAW GAME
-// ==========================================
+// ========================================
 
 function drawGame() {
 
@@ -584,9 +685,9 @@ function drawGame() {
 
 }
 
-// ==========================================
+// ========================================
 // MOBILE DRAG CONTROLS
-// ==========================================
+// ========================================
 
 canvas.addEventListener("pointerdown", e => {
 
@@ -626,6 +727,7 @@ function moveMobilePaddle(e) {
     const rect = canvas.getBoundingClientRect();
 
     const x = (e.clientX - rect.left) * W / rect.width;
+
     const y = (e.clientY - rect.top) * H / rect.height;
 
     const newY = Math.max(
@@ -647,9 +749,9 @@ function moveMobilePaddle(e) {
 
 }
 
-// ==========================================
+// ========================================
 // MOBILE BUTTONS
-// ==========================================
+// ========================================
 
 function setupMobileButton(id, key) {
 
@@ -658,6 +760,7 @@ function setupMobileButton(id, key) {
     button.addEventListener("pointerdown", e => {
 
         e.preventDefault();
+
         keys[key] = true;
 
         button.setPointerCapture(e.pointerId);
@@ -681,9 +784,9 @@ setupMobileButton("p1down", "s");
 setupMobileButton("p2up", "arrowup");
 setupMobileButton("p2down", "arrowdown");
 
-// ==========================================
+// ========================================
 // SETTINGS
-// ==========================================
+// ========================================
 
 function updateMobileControls() {
 
@@ -702,9 +805,9 @@ gameMode.addEventListener("change", () => {
 
 updateMobileControls();
 
-// ==========================================
+// ========================================
 // GAME LOOP
-// ==========================================
+// ========================================
 
 function gameLoop() {
 
@@ -721,11 +824,12 @@ function gameLoop() {
 
 }
 
-// ==========================================
+// ========================================
 // INITIALIZE
-// ==========================================
+// ========================================
 
 resetBall();
+
 drawGame();
 
 gameLoop();

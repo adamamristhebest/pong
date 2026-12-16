@@ -6,7 +6,7 @@ const H = canvas.height;
 
 const paddleWidth = 10;
 const paddleHeight = 55;
-const paddleSpeed = 9; // Noticeably faster players
+const paddleSpeed = 9;
 
 let player1 = {
     x: 35,
@@ -35,16 +35,20 @@ let running = false;
 let paused = false;
 let animationId;
 
+let currentMode = "classic";
+let difficulty = "medium";
+
 const goalHeight = 130;
 const winningScore = 5;
 const winningRounds = 2;
 
-let currentMode = "classic";
-let difficulty = "medium";
+let waitingForServe = false;
+let serveTimer = null;
+const serveDelay = 1500;
 
 function resetBall(direction = 1) {
-    ball.x = W / 2;
-    ball.y = H / 2;
+    ball.x = W / 2 - ball.size / 2;
+    ball.y = H / 2 - ball.size / 2;
 
     let speed = 5;
 
@@ -63,6 +67,9 @@ function resetBall(direction = 1) {
 }
 
 function resetGame() {
+    clearTimeout(serveTimer);
+    waitingForServe = false;
+
     player1.score = 0;
     player2.score = 0;
     player1.rounds = 0;
@@ -77,6 +84,7 @@ function resetGame() {
     resetBall(Math.random() > 0.5 ? 1 : -1);
 
     updateScore();
+
     document.getElementById("message").textContent =
         "First to 5 points wins a round!";
 }
@@ -90,11 +98,15 @@ function updateScore() {
 }
 
 function scorePoint(player) {
+    if (waitingForServe || !running) return;
+
     if (player === 1) {
         player1.score++;
     } else {
         player2.score++;
     }
+
+    let roundFinished = false;
 
     if (player1.score >= winningScore || player2.score >= winningScore) {
         if (player1.score > player2.score) {
@@ -106,6 +118,8 @@ function scorePoint(player) {
         player1.score = 0;
         player2.score = 0;
 
+        roundFinished = true;
+
         if (player1.rounds >= winningRounds || player2.rounds >= winningRounds) {
             running = false;
 
@@ -115,15 +129,41 @@ function scorePoint(player) {
                     : "PLAYER 2 WINS THE MATCH!";
 
             updateScore();
+            draw();
             return;
         }
-
-        document.getElementById("message").textContent =
-            "Round over! Next round!";
     }
 
     updateScore();
-    resetBall(player === 1 ? -1 : 1);
+
+    // Keep the ball in the centre
+    ball.x = W / 2 - ball.size / 2;
+    ball.y = H / 2 - ball.size / 2;
+
+    ball.speedX = 0;
+    ball.speedY = 0;
+
+    waitingForServe = true;
+
+    if (roundFinished) {
+        document.getElementById("message").textContent =
+            "ROUND OVER! Next round starting...";
+    } else {
+        document.getElementById("message").textContent =
+            "GOAL! Get ready...";
+    }
+
+    // Launch after 1.5 seconds
+    serveTimer = setTimeout(() => {
+        if (!running) return;
+
+        waitingForServe = false;
+
+        resetBall(player === 1 ? -1 : 1);
+
+        document.getElementById("message").textContent =
+            "First to 5 points wins a round!";
+    }, serveDelay);
 }
 
 function movePlayers() {
@@ -161,6 +201,8 @@ function movePlayers() {
 }
 
 function moveBall() {
+    if (waitingForServe) return;
+
     ball.x += ball.speedX;
     ball.y += ball.speedY;
 
@@ -243,7 +285,7 @@ function moveBall() {
         }
     }
 
-    // Back-wall and goal detection
+    // Goal detection and back-wall bounce
     const centerY = ball.y + ball.size / 2;
     const goalTop = H / 2 - goalHeight / 2;
     const goalBottom = H / 2 + goalHeight / 2;
@@ -418,6 +460,9 @@ document.getElementById("pause").addEventListener("click", () => {
 document.getElementById("restart").addEventListener("click", () => {
     running = false;
     paused = false;
+
+    clearTimeout(serveTimer);
+    waitingForServe = false;
 
     cancelAnimationFrame(animationId);
 

@@ -1,143 +1,506 @@
+// ==========================================
+// PONG PRO
+// ==========================================
+
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
-const W = 1100;
-const H = 600;
+const W = canvas.width;
+const H = canvas.height;
 
-const paddleWidth = 10;
-const paddleHeight = 55;
+const $ = id => document.getElementById(id);
 
-const goalHeight = 130;
-const goalTop = (H - goalHeight) / 2;
-const goalBottom = goalTop + goalHeight;
+// HTML ELEMENTS
+const mode = $("mode");
+const gameMode = $("gameMode");
+const difficulty = $("difficulty");
 
-const winningScore = 5;
-const winningRounds = 2;
+const message = $("message");
 
-const score1Text = document.getElementById("score1");
-const score2Text = document.getElementById("score2");
+const score1Text = $("score1");
+const score2Text = $("score2");
 
-const rounds1Text = document.getElementById("rounds1");
-const rounds2Text = document.getElementById("rounds2");
+const rounds1Text = $("rounds1");
+const rounds2Text = $("rounds2");
 
-const message = document.getElementById("message");
+const player2Controls = $("player2Controls");
 
-const modeSelect = document.getElementById("mode");
-const gameModeSelect = document.getElementById("gameMode");
-const difficultySelect = document.getElementById("difficulty");
+// GAME SETTINGS
+const PADDLE_WIDTH = 10;
+const PADDLE_HEIGHT = 55;
+const BALL_SIZE = 12;
 
-let player1 = {
-    x: 25,
-    y: H / 2 - paddleHeight / 2,
-    score: 0,
-    rounds: 0
+const WIN_POINTS = 5;
+const WIN_ROUNDS = 2;
+
+// GAME OBJECTS
+const paddle1 = {
+    x: 35,
+    y: H / 2 - PADDLE_HEIGHT / 2,
+    width: PADDLE_WIDTH,
+    height: PADDLE_HEIGHT,
+    speed: 7
 };
 
-let player2 = {
-    x: W - 35,
-    y: H / 2 - paddleHeight / 2,
-    score: 0,
-    rounds: 0
+const paddle2 = {
+    x: W - 45,
+    y: H / 2 - PADDLE_HEIGHT / 2,
+    width: PADDLE_WIDTH,
+    height: PADDLE_HEIGHT,
+    speed: 7
 };
 
-let ball = {
+const ball = {
     x: W / 2,
     y: H / 2,
-    dx: 5,
-    dy: 3,
-    radius: 9
+    size: BALL_SIZE,
+    speedX: 5,
+    speedY: 3
 };
 
-let keys = {};
+// SCORES
+let score1 = 0;
+let score2 = 0;
 
+let rounds1 = 0;
+let rounds2 = 0;
+
+// GAME STATE
 let running = false;
 let paused = false;
-let gameOver = false;
+let matchFinished = false;
 
+// INPUT
+const keys = {};
+const activeTouches = new Map();
+
+// ==========================================
 // KEYBOARD
+// ==========================================
 
-document.addEventListener("keydown", function(e) {
+document.addEventListener("keydown", e => {
 
-    keys[e.key.toLowerCase()] = true;
+    const key = e.key.toLowerCase();
 
-    if (["ArrowUp", "ArrowDown", " "].includes(e.key)) {
+    if (["arrowup", "arrowdown", " "].includes(key)) {
         e.preventDefault();
     }
 
+    keys[key] = true;
+
 });
 
-document.addEventListener("keyup", function(e) {
+document.addEventListener("keyup", e => {
     keys[e.key.toLowerCase()] = false;
 });
 
-// DRAW PADDLES
+window.addEventListener("blur", () => {
+    Object.keys(keys).forEach(key => keys[key] = false);
+});
 
-function drawPaddle(paddle) {
+// ==========================================
+// BALL RESET
+// ==========================================
 
-    ctx.fillStyle = "#00eaff";
+function resetBall(direction = 1) {
 
-    ctx.shadowBlur = 12;
-    ctx.shadowColor = "#00eaff";
+    ball.x = W / 2;
+    ball.y = H / 2;
 
-    ctx.fillRect(
-        paddle.x,
-        paddle.y,
-        paddleWidth,
-        paddleHeight
-    );
+    const baseSpeed = getBaseSpeed();
 
-    ctx.shadowBlur = 0;
+    ball.speedX = baseSpeed * direction;
+    ball.speedY = (Math.random() < 0.5 ? -1 : 1) * 3;
 
 }
 
-// DRAW BALL
+// ==========================================
+// SPEED SETTINGS
+// ==========================================
 
-function drawBall() {
+function getBaseSpeed() {
 
-    ctx.beginPath();
+    if (gameMode.value === "speed") return 8;
 
-    ctx.arc(
-        ball.x,
-        ball.y,
-        ball.radius,
+    if (gameMode.value === "crazy") return 6;
+
+    return 5;
+
+}
+
+// ==========================================
+// RESET ROUND
+// ==========================================
+
+function resetRound() {
+
+    score1 = 0;
+    score2 = 0;
+
+    score1Text.textContent = 0;
+    score2Text.textContent = 0;
+
+    paddle1.y = H / 2 - PADDLE_HEIGHT / 2;
+    paddle2.y = H / 2 - PADDLE_HEIGHT / 2;
+
+    resetBall();
+
+}
+
+// ==========================================
+// START
+// ==========================================
+
+$("start").addEventListener("click", () => {
+
+    if (matchFinished) {
+        restartMatch();
+    }
+
+    running = true;
+    paused = false;
+
+    message.textContent = "GAME ON!";
+
+});
+
+// ==========================================
+// PAUSE
+// ==========================================
+
+$("pause").addEventListener("click", () => {
+
+    if (!running) return;
+
+    paused = !paused;
+
+    message.textContent = paused ? "PAUSED" : "GAME ON!";
+
+});
+
+// ==========================================
+// RESTART
+// ==========================================
+
+function restartMatch() {
+
+    score1 = 0;
+    score2 = 0;
+
+    rounds1 = 0;
+    rounds2 = 0;
+
+    rounds1Text.textContent = 0;
+    rounds2Text.textContent = 0;
+
+    matchFinished = false;
+    running = false;
+    paused = false;
+
+    resetRound();
+
+    message.textContent = "READY TO PLAY?";
+
+}
+
+$("restart").addEventListener("click", restartMatch);
+
+// ==========================================
+// PADDLE MOVEMENT
+// ==========================================
+
+function clampPaddle(paddle) {
+
+    paddle.y = Math.max(
         0,
-        Math.PI * 2
+        Math.min(H - paddle.height, paddle.y)
     );
 
-    ctx.fillStyle = "white";
-    ctx.shadowBlur = 18;
-    ctx.shadowColor = "#00eaff";
+}
 
-    ctx.fill();
+function movePaddles() {
 
-    ctx.shadowBlur = 0;
+    // PLAYER 1
+    if (keys["w"]) paddle1.y -= paddle1.speed;
+    if (keys["s"]) paddle1.y += paddle1.speed;
+
+    // PLAYER 2
+    if (mode.value === "two") {
+
+        if (keys["arrowup"]) paddle2.y -= paddle2.speed;
+        if (keys["arrowdown"]) paddle2.y += paddle2.speed;
+
+    } else {
+
+        moveAI();
+
+    }
+
+    clampPaddle(paddle1);
+    clampPaddle(paddle2);
 
 }
 
-// DRAW GOALS
+// ==========================================
+// AI
+// ==========================================
 
-function drawGoals() {
+function moveAI() {
 
-    ctx.fillStyle = "#00ff99";
+    let speed;
+    let error;
 
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = "#00ff99";
+    if (difficulty.value === "easy") {
+        speed = 3;
+        error = 65;
+    }
 
-    ctx.fillRect(0, goalTop, 5, goalHeight);
-    ctx.fillRect(W - 5, goalTop, 5, goalHeight);
+    else if (difficulty.value === "medium") {
+        speed = 5;
+        error = 25;
+    }
 
-    ctx.shadowBlur = 0;
+    else {
+        speed = 7;
+        error = 5;
+    }
+
+    if (ball.speedX <= 0) return;
+
+    const target =
+        ball.y + ball.size / 2 +
+        Math.sin(ball.x * 0.01) * error * 0.15;
+
+    const center = paddle2.y + PADDLE_HEIGHT / 2;
+
+    if (center < target - error) {
+        paddle2.y += speed;
+    }
+
+    else if (center > target + error) {
+        paddle2.y -= speed;
+    }
+
+    clampPaddle(paddle2);
 
 }
 
-// CENTER LINE
+// ==========================================
+// BALL MOVEMENT
+// ==========================================
 
-function drawCenterLine() {
+function moveBall() {
 
-    ctx.setLineDash([10, 12]);
+    ball.x += ball.speedX;
+    ball.y += ball.speedY;
 
-    ctx.strokeStyle = "#52617d";
-    ctx.lineWidth = 2;
+    // TOP AND BOTTOM
+    if (ball.y <= 0) {
+
+        ball.y = 0;
+        ball.speedY = Math.abs(ball.speedY);
+
+    }
+
+    if (ball.y + ball.size >= H) {
+
+        ball.y = H - ball.size;
+        ball.speedY = -Math.abs(ball.speedY);
+
+    }
+
+    // PLAYER 1 COLLISION
+    if (
+        ball.speedX < 0 &&
+        ball.x <= paddle1.x + paddle1.width &&
+        ball.x + ball.size >= paddle1.x &&
+        ball.y + ball.size >= paddle1.y &&
+        ball.y <= paddle1.y + paddle1.height
+    ) {
+
+        ball.x = paddle1.x + paddle1.width;
+
+        bounceBall(paddle1, 1);
+
+    }
+
+    // PLAYER 2 COLLISION
+    if (
+        ball.speedX > 0 &&
+        ball.x + ball.size >= paddle2.x &&
+        ball.x <= paddle2.x + paddle2.width &&
+        ball.y + ball.size >= paddle2.y &&
+        ball.y <= paddle2.y + paddle2.height
+    ) {
+
+        ball.x = paddle2.x - ball.size;
+
+        bounceBall(paddle2, -1);
+
+    }
+
+    // PLAYER 2 SCORES
+    if (ball.x + ball.size < 0) {
+
+        score2++;
+
+        updateScores();
+
+        if (!checkRoundWinner()) {
+            resetBall(1);
+        }
+
+    }
+
+    // PLAYER 1 SCORES
+    if (ball.x > W) {
+
+        score1++;
+
+        updateScores();
+
+        if (!checkRoundWinner()) {
+            resetBall(-1);
+        }
+
+    }
+
+}
+
+// ==========================================
+// BOUNCE
+// ==========================================
+
+function bounceBall(paddle, direction) {
+
+    const center = paddle.y + paddle.height / 2;
+
+    const hit =
+        (ball.y + ball.size / 2 - center) /
+        (paddle.height / 2);
+
+    const modeSpeed = getBaseSpeed();
+
+    let verticalSpeed = hit * 6;
+
+    if (gameMode.value === "crazy") {
+
+        verticalSpeed += (Math.random() - 0.5) * 5;
+
+    }
+
+    let horizontalSpeed = modeSpeed;
+
+    if (gameMode.value === "speed") {
+
+        horizontalSpeed = Math.min(
+            Math.abs(ball.speedX) * 1.08,
+            14
+        );
+
+    }
+
+    ball.speedX = horizontalSpeed * direction;
+
+    ball.speedY = Math.max(-10, Math.min(10, verticalSpeed));
+
+}
+
+// ==========================================
+// SCORE
+// ==========================================
+
+function updateScores() {
+
+    score1Text.textContent = score1;
+    score2Text.textContent = score2;
+
+}
+
+// ==========================================
+// ROUND WINNER
+// ==========================================
+
+function checkRoundWinner() {
+
+    if (score1 < WIN_POINTS && score2 < WIN_POINTS) {
+        return false;
+    }
+
+    running = false;
+
+    if (score1 >= WIN_POINTS) {
+
+        rounds1++;
+        rounds1Text.textContent = rounds1;
+
+        if (rounds1 >= WIN_ROUNDS) {
+
+            finishMatch("PLAYER 1");
+
+        } else {
+
+            message.textContent = "PLAYER 1 WINS THE ROUND!";
+
+            resetRound();
+
+        }
+
+    }
+
+    else {
+
+        rounds2++;
+        rounds2Text.textContent = rounds2;
+
+        const winner = mode.value === "ai" ? "AI" : "PLAYER 2";
+
+        if (rounds2 >= WIN_ROUNDS) {
+
+            finishMatch(winner);
+
+        } else {
+
+            message.textContent = winner + " WINS THE ROUND!";
+
+            resetRound();
+
+        }
+
+    }
+
+    return true;
+
+}
+
+// ==========================================
+// MATCH WINNER
+// ==========================================
+
+function finishMatch(winner) {
+
+    matchFinished = true;
+    running = false;
+    paused = false;
+
+    message.textContent = winner + " WINS THE MATCH!";
+
+}
+
+// ==========================================
+// DRAW FIELD
+// ==========================================
+
+function drawField() {
+
+    ctx.fillStyle = "#080b18";
+    ctx.fillRect(0, 0, W, H);
+
+    // CENTER LINE
+    ctx.setLineDash([12, 12]);
+
+    ctx.strokeStyle = "#27304a";
+    ctx.lineWidth = 4;
 
     ctx.beginPath();
     ctx.moveTo(W / 2, 0);
@@ -146,291 +509,208 @@ function drawCenterLine() {
 
     ctx.setLineDash([]);
 
+    // GOALS
+    ctx.strokeStyle = "#00eaff";
+    ctx.lineWidth = 4;
+
+    ctx.strokeRect(0, H / 2 - 65, 8, 130);
+    ctx.strokeRect(W - 8, H / 2 - 65, 8, 130);
+
 }
 
+// ==========================================
+// DRAW PADDLES
+// ==========================================
+
+function drawPaddles() {
+
+    ctx.shadowBlur = 15;
+
+    ctx.shadowColor = "#00eaff";
+    ctx.fillStyle = "#00eaff";
+
+    ctx.fillRect(
+        paddle1.x,
+        paddle1.y,
+        paddle1.width,
+        paddle1.height
+    );
+
+    ctx.shadowColor = "#ff00d4";
+    ctx.fillStyle = "#ff00d4";
+
+    ctx.fillRect(
+        paddle2.x,
+        paddle2.y,
+        paddle2.width,
+        paddle2.height
+    );
+
+    ctx.shadowBlur = 0;
+
+}
+
+// ==========================================
+// DRAW BALL
+// ==========================================
+
+function drawBall() {
+
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = "white";
+
+    ctx.fillStyle = "white";
+
+    ctx.fillRect(
+        ball.x,
+        ball.y,
+        ball.size,
+        ball.size
+    );
+
+    ctx.shadowBlur = 0;
+
+}
+
+// ==========================================
 // DRAW GAME
+// ==========================================
 
 function drawGame() {
 
-    ctx.clearRect(0, 0, W, H);
-
-    drawCenterLine();
-    drawGoals();
-
-    drawPaddle(player1);
-    drawPaddle(player2);
-
+    drawField();
+    drawPaddles();
     drawBall();
 
 }
 
-// RESET BALL
+// ==========================================
+// MOBILE DRAG CONTROLS
+// ==========================================
 
-function resetBall(direction) {
+canvas.addEventListener("pointerdown", e => {
 
-    ball.x = W / 2;
-    ball.y = H / 2;
+    e.preventDefault();
 
-    let speed = gameModeSelect.value === "speed" ? 7 : 5;
+    canvas.setPointerCapture(e.pointerId);
 
-    ball.dx = speed * direction;
+    activeTouches.set(e.pointerId, true);
 
-    ball.dy = Math.random() > 0.5 ? 3 : -3;
+    moveMobilePaddle(e);
 
-}
+});
 
-// MOVE PLAYERS
+canvas.addEventListener("pointermove", e => {
 
-function movePlayers() {
+    if (activeTouches.has(e.pointerId)) {
 
-    // PLAYER 1
+        e.preventDefault();
 
-    if (keys["w"]) player1.y -= 8;
-    if (keys["s"]) player1.y += 8;
-
-    // PLAYER 2
-
-    if (modeSelect.value === "two") {
-
-        if (keys["arrowup"]) player2.y -= 8;
-        if (keys["arrowdown"]) player2.y += 8;
-
-    } else {
-
-        let aiSpeed = 4;
-
-        if (difficultySelect.value === "easy") aiSpeed = 3;
-        if (difficultySelect.value === "medium") aiSpeed = 5;
-        if (difficultySelect.value === "hard") aiSpeed = 8;
-
-        let target = ball.y - paddleHeight / 2;
-
-        if (player2.y < target) player2.y += aiSpeed;
-        if (player2.y > target) player2.y -= aiSpeed;
+        moveMobilePaddle(e);
 
     }
 
-    // FIELD BOUNDARIES
+});
 
-    player1.y = Math.max(
+function releaseTouch(e) {
+
+    activeTouches.delete(e.pointerId);
+
+}
+
+canvas.addEventListener("pointerup", releaseTouch);
+canvas.addEventListener("pointercancel", releaseTouch);
+
+function moveMobilePaddle(e) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const x = (e.clientX - rect.left) * W / rect.width;
+    const y = (e.clientY - rect.top) * H / rect.height;
+
+    const newY = Math.max(
         0,
-        Math.min(H - paddleHeight, player1.y)
+        Math.min(H - PADDLE_HEIGHT, y - PADDLE_HEIGHT / 2)
     );
 
-    player2.y = Math.max(
-        0,
-        Math.min(H - paddleHeight, player2.y)
-    );
+    if (x < W / 2) {
 
-}
-
-// CRAZY BOUNCE
-
-function applyCrazyBounce() {
-
-    if (gameModeSelect.value === "crazy") {
-
-        ball.dy += (Math.random() - 0.5) * 6;
+        paddle1.y = newY;
 
     }
 
-    ball.dy = Math.max(-9, Math.min(9, ball.dy));
+    else if (mode.value === "two") {
 
-}
-
-// BALL MOVEMENT
-
-function moveBall() {
-
-    ball.x += ball.dx;
-    ball.y += ball.dy;
-
-    // TOP AND BOTTOM WALLS
-
-    if (ball.y - ball.radius <= 0) {
-        ball.y = ball.radius;
-        ball.dy = Math.abs(ball.dy);
-    }
-
-    if (ball.y + ball.radius >= H) {
-        ball.y = H - ball.radius;
-        ball.dy = -Math.abs(ball.dy);
-    }
-
-    // PLAYER 1 COLLISION
-
-    if (
-        ball.dx < 0 &&
-        ball.x - ball.radius <= player1.x + paddleWidth &&
-        ball.x + ball.radius >= player1.x &&
-        ball.y + ball.radius >= player1.y &&
-        ball.y - ball.radius <= player1.y + paddleHeight
-    ) {
-
-        ball.dx = Math.abs(ball.dx) * 1.05;
-
-        ball.dy +=
-            (ball.y - (player1.y + paddleHeight / 2)) * 0.08;
-
-        applyCrazyBounce();
-
-    }
-
-    // PLAYER 2 COLLISION
-
-    if (
-        ball.dx > 0 &&
-        ball.x + ball.radius >= player2.x &&
-        ball.x - ball.radius <= player2.x + paddleWidth &&
-        ball.y + ball.radius >= player2.y &&
-        ball.y - ball.radius <= player2.y + paddleHeight
-    ) {
-
-        ball.dx = -Math.abs(ball.dx) * 1.05;
-
-        ball.dy +=
-            (ball.y - (player2.y + paddleHeight / 2)) * 0.08;
-
-        applyCrazyBounce();
-
-    }
-
-    // SPEED RUSH
-
-    if (gameModeSelect.value === "speed") {
-
-        let currentSpeed = Math.hypot(ball.dx, ball.dy);
-
-        if (currentSpeed < 12) {
-            ball.dx *= 1.001;
-            ball.dy *= 1.001;
-        }
-
-    }
-
-    // LEFT GOAL
-
-    if (ball.x - ball.radius <= 0) {
-
-        if (
-            ball.y >= goalTop &&
-            ball.y <= goalBottom
-        ) {
-
-            player2.score++;
-            updateScore();
-            checkRoundWinner();
-
-            if (!gameOver) resetBall(1);
-
-        } else {
-
-            ball.x = ball.radius;
-            ball.dx = Math.abs(ball.dx);
-
-        }
-
-    }
-
-    // RIGHT GOAL
-
-    if (ball.x + ball.radius >= W) {
-
-        if (
-            ball.y >= goalTop &&
-            ball.y <= goalBottom
-        ) {
-
-            player1.score++;
-            updateScore();
-            checkRoundWinner();
-
-            if (!gameOver) resetBall(-1);
-
-        } else {
-
-            ball.x = W - ball.radius;
-            ball.dx = -Math.abs(ball.dx);
-
-        }
+        paddle2.y = newY;
 
     }
 
 }
 
-// UPDATE SCORE
+// ==========================================
+// MOBILE BUTTONS
+// ==========================================
 
-function updateScore() {
+function setupMobileButton(id, key) {
 
-    score1Text.textContent = player1.score;
-    score2Text.textContent = player2.score;
+    const button = $(id);
 
-    rounds1Text.textContent = player1.rounds;
-    rounds2Text.textContent = player2.rounds;
+    button.addEventListener("pointerdown", e => {
 
-}
+        e.preventDefault();
+        keys[key] = true;
 
-// CHECK ROUND WINNER
+        button.setPointerCapture(e.pointerId);
 
-function checkRoundWinner() {
+    });
 
-    if (player1.score >= winningScore) {
-
-        player1.rounds++;
-        finishRound(1);
-
-    } else if (player2.score >= winningScore) {
-
-        player2.rounds++;
-        finishRound(2);
-
+    function stop() {
+        keys[key] = false;
     }
 
-}
-
-// FINISH ROUND
-
-function finishRound(winner) {
-
-    player1.score = 0;
-    player2.score = 0;
-
-    updateScore();
-
-    running = false;
-
-    if (player1.rounds >= winningRounds) {
-
-        message.textContent = "PLAYER 1 WINS THE MATCH! 🏆";
-        gameOver = true;
-
-    } else if (player2.rounds >= winningRounds) {
-
-        message.textContent =
-            modeSelect.value === "ai"
-            ? "COMPUTER WINS THE MATCH!"
-            : "PLAYER 2 WINS THE MATCH! 🏆";
-
-        gameOver = true;
-
-    } else {
-
-        message.textContent =
-            `PLAYER ${winner} WINS THE ROUND!`;
-
-        resetBall(winner === 1 ? 1 : -1);
-
-    }
+    button.addEventListener("pointerup", stop);
+    button.addEventListener("pointercancel", stop);
+    button.addEventListener("lostpointercapture", stop);
+    button.addEventListener("pointerleave", stop);
 
 }
 
+setupMobileButton("p1up", "w");
+setupMobileButton("p1down", "s");
+
+setupMobileButton("p2up", "arrowup");
+setupMobileButton("p2down", "arrowdown");
+
+// ==========================================
+// SETTINGS
+// ==========================================
+
+function updateMobileControls() {
+
+    player2Controls.style.display =
+        mode.value === "two" ? "block" : "none";
+
+}
+
+mode.addEventListener("change", updateMobileControls);
+
+gameMode.addEventListener("change", () => {
+
+    resetBall();
+
+});
+
+updateMobileControls();
+
+// ==========================================
 // GAME LOOP
+// ==========================================
 
 function gameLoop() {
 
     if (running && !paused) {
 
-        movePlayers();
+        movePaddles();
         moveBall();
 
     }
@@ -441,81 +721,11 @@ function gameLoop() {
 
 }
 
-// START GAME
-
-function startGame() {
-
-    if (gameOver) {
-        restartGame();
-    }
-
-    running = true;
-    paused = false;
-
-    message.textContent = "GAME ON!";
-
-}
-
-// PAUSE GAME
-
-function pauseGame() {
-
-    if (!running) return;
-
-    paused = !paused;
-
-    message.textContent = paused ? "PAUSED" : "GAME ON!";
-
-}
-
-// RESTART GAME
-
-function restartGame() {
-
-    player1.score = 0;
-    player2.score = 0;
-
-    player1.rounds = 0;
-    player2.rounds = 0;
-
-    player1.y = H / 2 - paddleHeight / 2;
-    player2.y = H / 2 - paddleHeight / 2;
-
-    updateScore();
-
-    resetBall(1);
-
-    running = false;
-    paused = false;
-    gameOver = false;
-
-    message.textContent = "READY TO PLAY?";
-
-    drawGame();
-
-}
-
-// BUTTONS
-
-document.getElementById("start")
-.addEventListener("click", startGame);
-
-document.getElementById("pause")
-.addEventListener("click", pauseGame);
-
-document.getElementById("restart")
-.addEventListener("click", restartGame);
-
-// SETTINGS
-
-modeSelect.addEventListener("change", restartGame);
-
-gameModeSelect.addEventListener("change", restartGame);
-
-difficultySelect.addEventListener("change", restartGame);
-
+// ==========================================
 // INITIALIZE
+// ==========================================
 
-resetBall(1);
+resetBall();
 drawGame();
+
 gameLoop();

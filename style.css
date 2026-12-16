@@ -25,12 +25,20 @@ h1 {
     margin-bottom: 5px;
 }
 
-h1 span {
+h1 span,
+.scoreboard h3,
+#message,
+.player-controls h3 {
     color: #00eaff;
 }
 
-.subtitle {
+.subtitle,
+.scoreboard p,
+.instructions {
     color: #8b9bbd;
+}
+
+.subtitle {
     letter-spacing: 3px;
     margin-bottom: 22px;
 }
@@ -53,6 +61,27 @@ select {
     font-size: 14px;
 }
 
+.match-timer {
+    color: #ffd166;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin: 10px 0 4px;
+}
+
+.match-timer span {
+    font-size: 28px;
+    margin-left: 8px;
+}
+
+.tournament-info {
+    display: none;
+    color: #ffd166;
+    font-size: 17px;
+    font-weight: bold;
+    margin: 10px;
+}
+
 .scoreboard {
     display: flex;
     justify-content: space-around;
@@ -61,7 +90,6 @@ select {
 }
 
 .scoreboard h3 {
-    color: #00eaff;
     font-size: 18px;
     margin-bottom: 5px;
 }
@@ -72,9 +100,19 @@ select {
 }
 
 .scoreboard p {
-    color: #8b9bbd;
     font-size: 14px;
     margin-top: 5px;
+}
+
+.scoreboard .high-score {
+    color: #ffd166;
+    font-weight: bold;
+}
+
+.ability-label {
+    color: #00eaff !important;
+    font-weight: bold;
+    margin-top: 12px !important;
 }
 
 canvas {
@@ -91,7 +129,6 @@ canvas {
 
 #message {
     margin: 20px;
-    color: #00eaff;
     font-size: 24px;
 }
 
@@ -99,9 +136,9 @@ canvas {
     margin: 15px;
 }
 
-.buttons button {
-    padding: 13px 25px;
-    margin: 6px;
+.buttons button,
+.power-shot,
+.player-controls button {
     border: none;
     border-radius: 7px;
     background: #00d9f5;
@@ -111,9 +148,35 @@ canvas {
     transition: 0.2s;
 }
 
-.buttons button:hover {
+.buttons button {
+    padding: 13px 25px;
+    margin: 6px;
+}
+
+.buttons button:hover,
+.power-shot:not(:disabled):hover {
     background: white;
     transform: translateY(-2px);
+}
+
+.power-shot {
+    display: block;
+    width: 150px;
+    margin: 10px auto 0;
+    padding: 9px;
+    font-size: 11px;
+}
+
+.power-shot small {
+    display: block;
+    margin-top: 3px;
+    font-size: 10px;
+}
+
+.power-shot:disabled {
+    background: #40506f;
+    color: #b7c0d5;
+    cursor: not-allowed;
 }
 
 .mobile-controls {
@@ -133,7 +196,6 @@ canvas {
 }
 
 .player-controls h3 {
-    color: #00eaff;
     margin-bottom: 12px;
 }
 
@@ -141,18 +203,23 @@ canvas {
     width: 65px;
     height: 55px;
     margin: 5px;
-    border: none;
-    border-radius: 8px;
-    background: #00d9f5;
-    color: #08101e;
     font-size: 23px;
-    font-weight: bold;
     touch-action: none;
+}
+
+.player-controls .mobile-power,
+.player-controls .mobile-dash {
+    width: 120px;
+    height: 40px;
+    font-size: 12px;
+}
+
+.mobile-dash {
+    background: #ffd166 !important;
 }
 
 .instructions {
     margin: 25px;
-    color: #8b9bbd;
     line-height: 2;
     font-size: 14px;
 }
@@ -205,7 +272,6 @@ canvas {
     .instructions {
         font-size: 11px;
     }
-
 }
 
 @media (max-width: 400px) {
@@ -220,6 +286,11 @@ canvas {
 
     .player-controls button {
         width: 55px;
+    }
+
+    .player-controls .mobile-power,
+    .player-controls .mobile-dash {
+        width: 100px;
     }
 
 }

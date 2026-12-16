@@ -2,6 +2,16 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    color-scheme: dark;
+}
+
+html {
+    min-height: 100%;
+    background: #080d1c;
 }
 
 body {
@@ -10,7 +20,8 @@ body {
     font-family: Arial, sans-serif;
     text-align: center;
     min-height: 100vh;
-    padding: 30px 15px;
+    padding: 24px 15px;
+    overscroll-behavior: none;
 }
 
 .container {
@@ -40,25 +51,33 @@ h1 span,
 
 .subtitle {
     letter-spacing: 3px;
-    margin-bottom: 22px;
+    margin-bottom: 18px;
 }
 
 .settings {
-    margin-bottom: 20px;
+    margin: 0 auto 14px;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
+    gap: 7px;
 }
 
 select {
-    padding: 12px 18px;
-    margin: 5px;
+    min-height: 42px;
+    padding: 10px 14px;
     background: #17213a;
     color: white;
     border: 1px solid #00eaff;
-    border-radius: 6px;
-    cursor: pointer;
+    border-radius: 7px;
     font-size: 14px;
+}
+
+.match-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
 }
 
 .match-timer {
@@ -66,7 +85,7 @@ select {
     font-size: 18px;
     font-weight: bold;
     letter-spacing: 2px;
-    margin: 10px 0 4px;
+    margin: 5px 0;
 }
 
 .match-timer span {
@@ -77,21 +96,25 @@ select {
 .tournament-info {
     display: none;
     color: #ffd166;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: bold;
-    margin: 10px;
 }
 
 .scoreboard {
     display: flex;
     justify-content: space-around;
-    margin: 15px auto;
+    margin: 12px auto;
     max-width: 650px;
+    gap: 20px;
+}
+
+.score-player {
+    min-width: 0;
 }
 
 .scoreboard h3 {
     font-size: 18px;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
 }
 
 .scoreboard span {
@@ -100,8 +123,8 @@ select {
 }
 
 .scoreboard p {
-    font-size: 14px;
-    margin-top: 5px;
+    font-size: 13px;
+    margin-top: 4px;
 }
 
 .scoreboard .high-score {
@@ -112,45 +135,58 @@ select {
 .ability-label {
     color: #00eaff !important;
     font-weight: bold;
-    margin-top: 12px !important;
+    margin-top: 9px !important;
 }
 
 canvas {
     width: 100%;
-    max-width: 900px;
     height: auto;
+    aspect-ratio: 9 / 5;
     background: #101a30;
     border: 2px solid #00eaff;
     border-radius: 12px;
     display: block;
-    margin: auto;
     touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.game-frame {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    line-height: 0;
 }
 
 #message {
-    margin: 20px;
-    font-size: 24px;
+    margin: 14px 10px;
+    font-size: 23px;
+    min-height: 27px;
 }
 
 .buttons {
-    margin: 15px;
+    margin: 12px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .buttons button,
 .power-shot,
 .player-controls button {
     border: none;
-    border-radius: 7px;
+    border-radius: 8px;
     background: #00d9f5;
     color: #08101e;
     font-weight: bold;
     cursor: pointer;
-    transition: 0.2s;
+    touch-action: manipulation;
 }
 
 .buttons button {
-    padding: 13px 25px;
-    margin: 6px;
+    min-height: 44px;
+    padding: 12px 23px;
 }
 
 .buttons button:hover,
@@ -162,7 +198,7 @@ canvas {
 .power-shot {
     display: block;
     width: 150px;
-    margin: 10px auto 0;
+    margin: 8px auto 0;
     padding: 9px;
     font-size: 11px;
 }
@@ -173,7 +209,8 @@ canvas {
     font-size: 10px;
 }
 
-.power-shot:disabled {
+.power-shot:disabled,
+.player-controls button:disabled {
     background: #40506f;
     color: #b7c0d5;
     cursor: not-allowed;
@@ -181,116 +218,314 @@ canvas {
 
 .mobile-controls {
     display: none;
-    justify-content: space-around;
-    gap: 20px;
-    margin: 20px auto;
-    max-width: 500px;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: 900px;
+    margin: 14px auto;
 }
 
 .player-controls {
     flex: 1;
+    min-width: 0;
     padding: 12px;
-    background: #17213a;
-    border: 1px solid #00eaff;
-    border-radius: 10px;
+    background: #111d35;
+    border: 1px solid #315074;
+    border-radius: 12px;
 }
 
 .player-controls h3 {
-    margin-bottom: 12px;
+    margin-bottom: 9px;
+    font-size: 14px;
+}
+
+.move-buttons,
+.ability-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
 }
 
 .player-controls button {
-    width: 65px;
-    height: 55px;
-    margin: 5px;
-    font-size: 23px;
-    touch-action: none;
+    min-width: 58px;
+    min-height: 52px;
+    margin: 3px 0;
+    font-size: 21px;
 }
 
 .player-controls .mobile-power,
 .player-controls .mobile-dash {
-    width: 120px;
-    height: 40px;
-    font-size: 12px;
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 7px 4px;
+    font-size: 11px;
 }
 
 .mobile-dash {
     background: #ffd166 !important;
 }
 
-.instructions {
-    margin: 25px;
-    line-height: 2;
-    font-size: 14px;
+.rotate-hint {
+    display: none;
+    color: #ffd166;
+    font-size: 12px;
+    margin: 6px 0;
 }
 
-@media (max-width: 768px) {
+.instructions {
+    margin: 20px 10px;
+    line-height: 1.9;
+    font-size: 13px;
+}
 
+.touch-instruction {
+    display: none;
+}
+
+/* Tablet and phone layout */
+@media (max-width: 768px) {
     body {
-        padding: 20px 8px;
+        padding: max(8px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
+        overflow-x: hidden;
     }
 
     h1 {
-        font-size: 38px;
+        font-size: clamp(27px, 6vw, 38px);
+        letter-spacing: 3px;
     }
 
     .subtitle {
-        font-size: 11px;
-        letter-spacing: 2px;
+        font-size: 9px;
+        letter-spacing: 1.5px;
+        margin-bottom: 10px;
+    }
+
+    .settings {
+        gap: 5px;
+        margin-bottom: 8px;
     }
 
     select {
-        padding: 10px;
+        flex: 1 1 30%;
+        min-width: 0;
+        min-height: 40px;
+        padding: 7px 5px;
         font-size: 12px;
     }
 
     .scoreboard {
-        max-width: 400px;
+        max-width: 500px;
+        margin: 7px auto;
+        gap: 10px;
     }
 
     .scoreboard h3 {
-        font-size: 14px;
+        font-size: 12px;
     }
 
     .scoreboard span {
-        font-size: 30px;
+        font-size: 27px;
+        line-height: 1;
+    }
+
+    .scoreboard p {
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    .desktop-ability {
+        display: none !important;
+    }
+
+    .match-timer {
+        font-size: 13px;
+        margin: 3px 0;
+    }
+
+    .match-timer span {
+        font-size: 21px;
+    }
+
+    .tournament-info {
+        font-size: 12px;
+    }
+
+    .game-frame {
+        width: 100%;
+    }
+
+    canvas {
+        border-width: 2px;
+        border-radius: 8px;
     }
 
     #message {
-        font-size: 19px;
+        font-size: 16px;
+        margin: 8px 3px;
+        min-height: 20px;
+    }
+
+    .buttons {
+        margin: 8px 0;
+        gap: 6px;
     }
 
     .buttons button {
-        padding: 12px 15px;
+        flex: 1;
+        min-height: 43px;
+        padding: 9px 5px;
         font-size: 12px;
     }
 
     .mobile-controls {
         display: flex;
-    }
-
-    .instructions {
-        font-size: 11px;
-    }
-}
-
-@media (max-width: 400px) {
-
-    h1 {
-        font-size: 32px;
-    }
-
-    .mobile-controls {
         gap: 8px;
+        margin: 9px auto;
+    }
+
+    .player-controls {
+        padding: 8px 6px;
+        border-radius: 10px;
+    }
+
+    .player-controls h3 {
+        font-size: 11px;
+        margin-bottom: 5px;
     }
 
     .player-controls button {
-        width: 55px;
+        min-width: 0;
+        min-height: 48px;
+        flex: 1;
+        margin: 2px 0;
+        font-size: 22px;
     }
 
     .player-controls .mobile-power,
     .player-controls .mobile-dash {
-        width: 100px;
+        min-height: 39px;
+        font-size: 10px;
     }
 
+    .instructions {
+        display: none;
+    }
+
+    .touch-instruction {
+        display: block;
+    }
+
+    .rotate-hint {
+        display: block;
+    }
+}
+
+/* Landscape phones: prioritize the pitch and controls */
+@media (max-width: 900px) and (orientation: landscape) {
+    body {
+        padding: 4px 10px;
+    }
+
+    .game-header {
+        display: none;
+    }
+
+    .settings {
+        margin: 2px auto 5px;
+    }
+
+    select {
+        min-height: 32px;
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+
+    .match-info {
+        gap: 12px;
+    }
+
+    .match-timer {
+        margin: 0;
+        font-size: 11px;
+    }
+
+    .match-timer span {
+        font-size: 17px;
+    }
+
+    .scoreboard {
+        margin: 3px auto;
+    }
+
+    .scoreboard h3 {
+        font-size: 10px;
+    }
+
+    .scoreboard span {
+        font-size: 21px;
+    }
+
+    .scoreboard p {
+        display: none;
+    }
+
+    .rotate-hint {
+        display: none;
+    }
+
+    #message {
+        margin: 4px;
+        font-size: 13px;
+        min-height: 16px;
+    }
+
+    .buttons {
+        margin: 4px 0;
+    }
+
+    .buttons button {
+        min-height: 35px;
+        padding: 5px 12px;
+    }
+
+    .mobile-controls {
+        margin: 5px auto;
+    }
+
+    .player-controls {
+        padding: 4px 8px;
+    }
+
+    .player-controls h3 {
+        margin-bottom: 2px;
+    }
+
+    .player-controls button {
+        min-height: 36px;
+    }
+
+    .player-controls .mobile-power,
+    .player-controls .mobile-dash {
+        min-height: 32px;
+    }
+}
+
+@media (max-width: 380px) and (orientation: portrait) {
+    .scoreboard {
+        gap: 4px;
+    }
+
+    .player-controls {
+        padding: 7px 4px;
+    }
+
+    .player-controls button {
+        min-height: 45px;
+    }
+
+    .player-controls .mobile-power,
+    .player-controls .mobile-dash {
+        font-size: 9px;
+    }
 }

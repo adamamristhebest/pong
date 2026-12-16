@@ -2,27 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#080d1c">
     <title>Pong Pro</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
 <div class="container">
-
-    <h1>PONG <span>PRO</span></h1>
-    <p class="subtitle">THE ULTIMATE ARCADE CHALLENGE</p>
+    <header class="game-header">
+        <h1>PONG <span>PRO</span></h1>
+        <p class="subtitle">THE ULTIMATE ARCADE CHALLENGE</p>
+    </header>
 
     <div class="settings">
-
-        <select id="mode">
+        <select id="mode" aria-label="Play mode">
             <option value="ai">Player vs AI</option>
             <option value="two">2 Players</option>
             <option value="tournament">Tournament</option>
         </select>
 
-        <select id="gameMode">
+        <select id="gameMode" aria-label="Game mode">
             <option value="classic">Classic</option>
             <option value="speed">Speed Rush</option>
             <option value="super">SUPER RUSH</option>
@@ -31,132 +31,89 @@
             <option value="random">Random Speed</option>
         </select>
 
-        <select id="difficulty">
+        <select id="difficulty" aria-label="AI difficulty">
             <option value="easy">Easy AI</option>
             <option value="medium" selected>Medium AI</option>
             <option value="hard">Hard AI</option>
         </select>
-
     </div>
 
-    <div class="match-timer">
-        TIME <span id="timer">1:00</span>
-    </div>
-
-    <div class="tournament-info" id="tournamentInfo">
-        ROUND 1 / 4
+    <div class="match-info">
+        <div class="match-timer">TIME <span id="timer">1:00</span></div>
+        <div class="tournament-info" id="tournamentInfo">ROUND 1 / 4</div>
     </div>
 
     <div class="scoreboard">
-
-        <div>
+        <div class="score-player">
             <h3>PLAYER 1</h3>
-
             <span id="score1">0</span>
-
-            <p class="high-score">
-                Best score: <span id="highScore1">0</span>
-            </p>
-
-            <p class="ability-label">TELEPORT</p>
-
-            <button class="power-shot" id="p1Power">
-                TELEPORT
-                <small id="p1PowerStatus">READY</small>
+            <p class="high-score">Best: <span id="highScore1">0</span></p>
+            <p class="ability-label desktop-ability">TELEPORT</p>
+            <button class="power-shot desktop-ability" id="p1Power">
+                TELEPORT <small id="p1PowerStatus">READY</small>
             </button>
         </div>
 
-        <div>
+        <div class="score-player">
             <h3>PLAYER 2</h3>
-
             <span id="score2">0</span>
-
-            <p class="high-score">
-                Best score: <span id="highScore2">0</span>
-            </p>
-
-            <p class="ability-label">POWER SHOT</p>
-
-            <button class="power-shot" id="p2Power">
-                POWER SHOT
-                <small id="p2PowerStatus">READY</small>
+            <p class="high-score">Best: <span id="highScore2">0</span></p>
+            <p class="ability-label desktop-ability">POWER SHOT</p>
+            <button class="power-shot desktop-ability" id="p2Power">
+                POWER SHOT <small id="p2PowerStatus">READY</small>
             </button>
         </div>
-
     </div>
 
-    <canvas id="game" width="900" height="500"></canvas>
+    <p class="rotate-hint">↻ For the best experience, turn your phone sideways</p>
 
-    <h2 id="message">READY TO PLAY?</h2>
+    <div class="game-frame">
+        <canvas id="game" width="900" height="500"></canvas>
+    </div>
+
+    <h2 id="message" aria-live="polite">READY TO PLAY?</h2>
 
     <div class="buttons">
-
         <button id="start">START GAME</button>
         <button id="pause">PAUSE</button>
         <button id="restart">RESTART</button>
-
     </div>
 
     <div class="mobile-controls">
-
-        <div class="player-controls">
-
+        <div class="player-controls" id="player1Controls">
             <h3>PLAYER 1</h3>
-
-            <button id="p1up">▲</button>
-            <button id="p1down">▼</button>
-
-            <button class="mobile-power" id="p1PowerMobile">
-                TELEPORT
-            </button>
-
-            <button class="mobile-dash" id="p1DashMobile">
-                DASH
-            </button>
-
+            <div class="move-buttons">
+                <button id="p1up" aria-label="Player 1 move up">▲</button>
+                <button id="p1down" aria-label="Player 1 move down">▼</button>
+            </div>
+            <div class="ability-buttons">
+                <button class="mobile-power" id="p1PowerMobile">TELEPORT</button>
+                <button class="mobile-dash" id="p1DashMobile">DASH</button>
+            </div>
         </div>
 
         <div class="player-controls" id="player2Controls">
-
             <h3>PLAYER 2</h3>
-
-            <button id="p2up">▲</button>
-            <button id="p2down">▼</button>
-
-            <button class="mobile-power" id="p2PowerMobile">
-                POWER
-            </button>
-
-            <button class="mobile-dash" id="p2DashMobile">
-                DASH
-            </button>
-
+            <div class="move-buttons">
+                <button id="p2up" aria-label="Player 2 move up">▲</button>
+                <button id="p2down" aria-label="Player 2 move down">▼</button>
+            </div>
+            <div class="ability-buttons">
+                <button class="mobile-power" id="p2PowerMobile">POWER</button>
+                <button class="mobile-dash" id="p2DashMobile">DASH</button>
+            </div>
         </div>
-
     </div>
 
     <div class="instructions">
-
-        <p>PLAYER 1: W / S</p>
-        <p>PLAYER 2: ↑ / ↓</p>
-
-        <p>PLAYER 1 TELEPORT: E</p>
-        <p>PLAYER 2 POWER SHOT: L</p>
-
-        <p>PLAYER 1 DASH: Q</p>
-        <p>PLAYER 2 DASH: O</p>
-
-        <p>SPECIAL ABILITY COOLDOWN: 20 SECONDS</p>
-
-        <p>MATCH LENGTH: 1 MINUTE</p>
-
+        <p>PLAYER 1: W / S · TELEPORT: E · DASH: Q</p>
+        <p>PLAYER 2: ↑ / ↓ · POWER SHOT: L · DASH: O</p>
+        <p>SPECIAL ABILITY COOLDOWN: 20 SECONDS · MATCH: 1 MINUTE</p>
         <p>IF TIED: GOLDEN GOAL!</p>
-
+        <p class="touch-instruction">MOBILE: Drag your side of the pitch or use the touch buttons.</p>
     </div>
-
 </div>
 
 <script src="script.js"></script>
-
 </body>
 </html>

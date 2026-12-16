@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pong Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>PONG <span>PRO</span></h1>
+    <p class="subtitle">THE ULTIMATE ARCADE CHALLENGE</p>
+
+    <div class="settings">
+
+        <select id="mode">
+            <option value="ai">Play Against AI</option>
+            <option value="two">2 Player Mode</option>
+        </select>
+
+        <select id="gameMode">
+            <option value="classic">Classic</option>
+            <option value="speed">Speed Rush</option>
+            <option value="crazy">Crazy Bounce</option>
+        </select>
+
+        <select id="difficulty">
+            <option value="easy">Easy AI</option>
+            <option value="medium" selected>Medium AI</option>
+            <option value="hard">Hard AI</option>
+        </select>
+
+    </div>
+
+    <div class="scoreboard">
+
+        <div>
+            <h3>PLAYER 1</h3>
+            <span id="score1">0</span>
+            <p>Rounds: <span id="rounds1">0</span></p>
+        </div>
+
+        <div>
+            <h3>PLAYER 2</h3>
+            <span id="score2">0</span>
+            <p>Rounds: <span id="rounds2">0</span></p>
+        </div>
+
+    </div>
+
+    <canvas id="game" width="1100" height="600"></canvas>
+
+    <h2 id="message">READY TO PLAY?</h2>
+
+    <div class="buttons">
+        <button id="start">START GAME</button>
+        <button id="pause">PAUSE</button>
+        <button id="restart">RESTART</button>
+    </div>
+
+    <div class="instructions">
+        <p>PLAYER 1: W / S</p>
+        <p>PLAYER 2: ↑ / ↓</p>
+        <p>FIRST TO 5 POINTS WINS A ROUND</p>
+        <p>FIRST TO 2 ROUNDS WINS THE MATCH</p>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

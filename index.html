@@ -6,6 +6,7 @@
     <title>Pong Pro</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <div class="container">
@@ -16,8 +17,9 @@
     <div class="settings">
 
         <select id="mode">
-            <option value="ai">Play Against AI</option>
-            <option value="two">2 Player Mode</option>
+            <option value="ai">Player vs AI</option>
+            <option value="two">2 Players</option>
+            <option value="tournament">Tournament</option>
         </select>
 
         <select id="gameMode">
@@ -37,18 +39,48 @@
 
     </div>
 
+    <div class="match-timer">
+        TIME <span id="timer">1:00</span>
+    </div>
+
+    <div class="tournament-info" id="tournamentInfo">
+        ROUND 1 / 4
+    </div>
+
     <div class="scoreboard">
 
         <div>
             <h3>PLAYER 1</h3>
+
             <span id="score1">0</span>
-            <p>Rounds: <span id="rounds1">0</span></p>
+
+            <p class="high-score">
+                Best score: <span id="highScore1">0</span>
+            </p>
+
+            <p class="ability-label">TELEPORT</p>
+
+            <button class="power-shot" id="p1Power">
+                TELEPORT
+                <small id="p1PowerStatus">READY</small>
+            </button>
         </div>
 
         <div>
             <h3>PLAYER 2</h3>
+
             <span id="score2">0</span>
-            <p>Rounds: <span id="rounds2">0</span></p>
+
+            <p class="high-score">
+                Best score: <span id="highScore2">0</span>
+            </p>
+
+            <p class="ability-label">POWER SHOT</p>
+
+            <button class="power-shot" id="p2Power">
+                POWER SHOT
+                <small id="p2PowerStatus">READY</small>
+            </button>
         </div>
 
     </div>
@@ -58,33 +90,68 @@
     <h2 id="message">READY TO PLAY?</h2>
 
     <div class="buttons">
+
         <button id="start">START GAME</button>
         <button id="pause">PAUSE</button>
         <button id="restart">RESTART</button>
+
     </div>
 
     <div class="mobile-controls">
 
         <div class="player-controls">
+
             <h3>PLAYER 1</h3>
+
             <button id="p1up">▲</button>
             <button id="p1down">▼</button>
+
+            <button class="mobile-power" id="p1PowerMobile">
+                TELEPORT
+            </button>
+
+            <button class="mobile-dash" id="p1DashMobile">
+                DASH
+            </button>
+
         </div>
 
         <div class="player-controls" id="player2Controls">
+
             <h3>PLAYER 2</h3>
+
             <button id="p2up">▲</button>
             <button id="p2down">▼</button>
+
+            <button class="mobile-power" id="p2PowerMobile">
+                POWER
+            </button>
+
+            <button class="mobile-dash" id="p2DashMobile">
+                DASH
+            </button>
+
         </div>
 
     </div>
 
     <div class="instructions">
+
         <p>PLAYER 1: W / S</p>
         <p>PLAYER 2: ↑ / ↓</p>
-        <p>FIRST TO 5 POINTS WINS A ROUND</p>
-        <p>FIRST TO 2 ROUNDS WINS THE MATCH</p>
-        <p>ON MOBILE: DRAG YOUR FINGER OR USE THE BUTTONS</p>
+
+        <p>PLAYER 1 TELEPORT: E</p>
+        <p>PLAYER 2 POWER SHOT: L</p>
+
+        <p>PLAYER 1 DASH: Q</p>
+        <p>PLAYER 2 DASH: O</p>
+
+        <p>SPECIAL ABILITY COOLDOWN: 20 SECONDS</p>
+
+        <p>MATCH LENGTH: 1 MINUTE</p>
+
+        <p>IF TIED: GOLDEN GOAL!</p>
+
     </div>
 
 </div>

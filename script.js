@@ -68,19 +68,9 @@ const power = {
     2: { readyAt: 0 }
 };
 
-// SMALL CIRCULAR OBSTACLES
-
 const obstacles = [
-    {
-        x: W / 2,
-        y: 145,
-        radius: 12
-    },
-    {
-        x: W / 2,
-        y: 355,
-        radius: 12
-    }
+    { x: W / 2, y: 145, radius: 12 },
+    { x: W / 2, y: 355, radius: 12 }
 ];
 
 function getHighScore(player) {
@@ -90,7 +80,6 @@ function getHighScore(player) {
 }
 
 function updateHighScores() {
-
     const high1 = Math.max(getHighScore(1), player1.score);
     const high2 = Math.max(getHighScore(2), player2.score);
 
@@ -102,27 +91,20 @@ function updateHighScores() {
 }
 
 function updateScore() {
-
     document.getElementById("score1").textContent = player1.score;
     document.getElementById("score2").textContent = player2.score;
-
 }
 
 function updateTimer() {
-
     const seconds = Math.max(0, Math.ceil(timeRemaining / 1000));
-
     const minutes = Math.floor(seconds / 60);
-
     const remainingSeconds = String(seconds % 60).padStart(2, "0");
 
     document.getElementById("timer").textContent =
         `${minutes}:${remainingSeconds}`;
-
 }
 
 function resetBall(direction = 1) {
-
     ball.x = W / 2 - ball.size / 2;
     ball.y = H / 2 - ball.size / 2;
 
@@ -142,15 +124,12 @@ function resetBall(direction = 1) {
     }
 
     ballTrail = [];
-
 }
 
 function updatePowerUI() {
-
     const now = Date.now();
 
     [1, 2].forEach(player => {
-
         const remaining = Math.max(
             0,
             power[player].readyAt - now
@@ -164,7 +143,6 @@ function updatePowerUI() {
         ];
 
         buttons.forEach(button => {
-
             if (!button) return;
 
             button.disabled =
@@ -182,49 +160,37 @@ function updatePowerUI() {
                     remaining ? `ABILITY ${seconds}s` :
                     player === 1 ? "TELEPORT" : "POWER";
             }
-
         });
 
         document.getElementById(
             `p${player}PowerStatus`
         ).textContent = remaining ? `${seconds}s` : "READY";
-
     });
-
 }
 
 function updateDashUI() {
-
     const now = Date.now();
 
     [1, 2].forEach(player => {
-
         const p = player === 1 ? player1 : player2;
 
-        const buttons = [
-            document.getElementById(`p${player}DashMobile`)
-        ];
+        const button = document.getElementById(
+            `p${player}DashMobile`
+        );
 
-        buttons.forEach(button => {
+        if (!button) return;
 
-            if (!button) return;
+        const remaining = Math.max(0, p.dashReady - now);
 
-            const remaining = Math.max(0, p.dashReady - now);
+        button.disabled = remaining > 0 || !running || paused;
 
-            button.disabled = remaining > 0 || !running || paused;
-
-            button.textContent = remaining > 0
-                ? `DASH ${Math.ceil(remaining / 1000)}s`
-                : "DASH";
-
-        });
-
+        button.textContent = remaining > 0
+            ? `DASH ${Math.ceil(remaining / 1000)}s`
+            : "DASH";
     });
-
 }
 
 function resetGame() {
-
     clearTimeout(serveTimer);
 
     waitingForServe = false;
@@ -263,37 +229,24 @@ function resetGame() {
 
     document.getElementById("message").textContent =
         "1 MINUTE — HIGHEST SCORE WINS!";
-
 }
 
 function activateTeleport() {
-
     if (!running || paused || waitingForServe) return;
-
     if (Date.now() < power[1].readyAt) return;
 
-    // Ball must be moving toward player 1.
-
     if (ball.speedX >= 0) {
-
         document.getElementById("message").textContent =
             "TELEPORT ONLY WORKS WHEN THE BALL APPROACHES YOUR GOAL!";
-
         return;
-
     }
 
     const distance = player1.x - ball.x;
 
-    // Only activate when the ball is approaching.
-
     if (distance > 300) {
-
         document.getElementById("message").textContent =
             "BALL IS TOO FAR AWAY!";
-
         return;
-
     }
 
     player1.y = Math.max(
@@ -310,24 +263,16 @@ function activateTeleport() {
         "PLAYER 1 TELEPORTED!";
 
     updatePowerUI();
-
 }
 
 function activatePowerShot() {
-
     if (!running || paused || waitingForServe) return;
-
     if (Date.now() < power[2].readyAt) return;
 
-    // Ball must move toward player 1.
-
     if (ball.speedX >= 0) {
-
         document.getElementById("message").textContent =
             "HIT THE BALL TOWARD YOUR OPPONENT FIRST!";
-
         return;
-
     }
 
     ball.speedX *= 2.5;
@@ -342,11 +287,9 @@ function activatePowerShot() {
         "PLAYER 2 POWER SHOT!";
 
     updatePowerUI();
-
 }
 
 function activateDash(player) {
-
     if (!running || paused) return;
 
     const p = player === 1 ? player1 : player2;
@@ -357,11 +300,9 @@ function activateDash(player) {
     p.dashReady = Date.now() + 4000;
 
     updateDashUI();
-
 }
 
 function scorePoint(player) {
-
     if (waitingForServe || !running) return;
 
     if (player === 1) {
@@ -373,10 +314,8 @@ function scorePoint(player) {
     updateScore();
 
     if (goldenGoal) {
-
         finishMatch(player);
         return;
-
     }
 
     ball.x = W / 2 - ball.size / 2;
@@ -393,7 +332,6 @@ function scorePoint(player) {
     updatePowerUI();
 
     serveTimer = setTimeout(() => {
-
         if (!running) return;
 
         waitingForServe = false;
@@ -404,13 +342,10 @@ function scorePoint(player) {
             goldenGoal ? "GOLDEN GOAL!" : "KEEP PLAYING!";
 
         updatePowerUI();
-
     }, serveDelay);
-
 }
 
 function finishMatch(winner) {
-
     running = false;
 
     clearTimeout(serveTimer);
@@ -418,32 +353,23 @@ function finishMatch(winner) {
     updateHighScores();
 
     if (winner === 1) {
-
         document.getElementById("message").textContent =
             "PLAYER 1 WINS!";
 
         if (playMode === "tournament") {
-
             tournamentRound++;
 
             if (tournamentRound > 4) {
-
                 document.getElementById("message").textContent =
-                    "🏆 TOURNAMENT CHAMPION!";
+                    "TOURNAMENT CHAMPION!";
 
                 tournamentActive = false;
-
             } else {
-
                 document.getElementById("message").textContent =
                     `ROUND ${tournamentRound - 1} WON! PRESS START FOR ROUND ${tournamentRound}`;
-
             }
-
         }
-
     } else {
-
         document.getElementById("message").textContent =
             playMode === "tournament"
                 ? "TOURNAMENT OVER! YOU WERE ELIMINATED."
@@ -452,7 +378,6 @@ function finishMatch(winner) {
         if (playMode === "tournament") {
             tournamentActive = false;
         }
-
     }
 
     if (winner === 1) {
@@ -462,38 +387,26 @@ function finishMatch(winner) {
     }
 
     updatePowerUI();
-
     draw();
-
 }
 
 function endTimer() {
-
     timeRemaining = 0;
-
     updateTimer();
 
     if (player1.score > player2.score) {
-
         finishMatch(1);
-
     } else if (player2.score > player1.score) {
-
         finishMatch(2);
-
     } else {
-
         goldenGoal = true;
 
         document.getElementById("message").textContent =
             "GOLDEN GOAL! NEXT TEAM TO SCORE WINS!";
-
     }
-
 }
 
 function movePlayers() {
-
     const now = Date.now();
 
     const speed1 = now < player1.dashEnd ? 15 : paddleSpeed;
@@ -508,7 +421,6 @@ function movePlayers() {
     }
 
     if (playMode === "two") {
-
         if (keys["ArrowUp"]) {
             player2.y -= speed2;
         }
@@ -516,9 +428,7 @@ function movePlayers() {
         if (keys["ArrowDown"]) {
             player2.y += speed2;
         }
-
     } else if (ball.speedX > 0) {
-
         const target = ball.y - paddleHeight / 2;
 
         let aiSpeed = 4;
@@ -535,7 +445,6 @@ function movePlayers() {
         } else if (player2.y > target) {
             player2.y -= aiSpeed;
         }
-
     }
 
     player1.y = Math.max(
@@ -547,11 +456,9 @@ function movePlayers() {
         0,
         Math.min(H - paddleHeight, player2.y)
     );
-
 }
 
 function handlePaddleCollision(paddle, isLeft) {
-
     const incoming = isLeft
         ? ball.speedX < 0
         : ball.speedX > 0;
@@ -594,11 +501,9 @@ function handlePaddleCollision(paddle, isLeft) {
         ball.speedX = Math.sign(ball.speedX) * (5 + Math.random() * 5);
         ball.speedY += (Math.random() - 0.5) * 5;
     }
-
 }
 
 function handleCircleCollision(obstacle) {
-
     const cx = ball.x + ball.size / 2;
     const cy = ball.y + ball.size / 2;
 
@@ -617,21 +522,17 @@ function handleCircleCollision(obstacle) {
     const dot = ball.speedX * nx + ball.speedY * ny;
 
     if (dot < 0) {
-
         ball.speedX -= 2 * dot * nx;
         ball.speedY -= 2 * dot * ny;
-
     }
 
     const overlap = minDistance - distance;
 
     ball.x += nx * overlap;
     ball.y += ny * overlap;
-
 }
 
 function moveBall() {
-
     if (waitingForServe) return;
 
     ballTrail.push({
@@ -652,11 +553,8 @@ function moveBall() {
     }
 
     if (ball.y <= 0 || ball.y + ball.size >= H) {
-
         ball.y = Math.max(0, Math.min(H - ball.size, ball.y));
-
         ball.speedY *= -1;
-
     }
 
     handlePaddleCollision(player1, true);
@@ -670,45 +568,29 @@ function moveBall() {
     const goalBottom = H / 2 + goalHeight / 2;
 
     if (ball.x <= 0) {
-
         if (centerY >= goalTop && centerY <= goalBottom) {
-
             scorePoint(2);
-
         } else {
-
             ball.x = 0;
             ball.speedX = Math.abs(ball.speedX);
-
         }
-
     }
 
     if (ball.x + ball.size >= W) {
-
         if (centerY >= goalTop && centerY <= goalBottom) {
-
             scorePoint(1);
-
         } else {
-
             ball.x = W - ball.size;
             ball.speedX = -Math.abs(ball.speedX);
-
         }
-
     }
-
 }
 
 function draw() {
-
     ctx.clearRect(0, 0, W, H);
 
     ctx.fillStyle = "#080d1c";
     ctx.fillRect(0, 0, W, H);
-
-    // CENTRE LINE
 
     ctx.strokeStyle = "#26344f";
     ctx.setLineDash([10, 10]);
@@ -719,8 +601,6 @@ function draw() {
     ctx.stroke();
 
     ctx.setLineDash([]);
-
-    // GOALS
 
     ctx.strokeStyle = "#00eaff";
     ctx.lineWidth = 3;
@@ -739,10 +619,7 @@ function draw() {
         goalHeight
     );
 
-    // CIRCULAR OBSTACLES
-
     obstacles.forEach(obstacle => {
-
         ctx.fillStyle = "#263b64";
 
         ctx.beginPath();
@@ -761,10 +638,7 @@ function draw() {
         ctx.lineWidth = 2;
 
         ctx.stroke();
-
     });
-
-    // PLAYER 1
 
     ctx.fillStyle = "#00eaff";
 
@@ -775,8 +649,6 @@ function draw() {
         paddleHeight
     );
 
-    // PLAYER 2
-
     ctx.fillStyle = "#ff3864";
 
     ctx.fillRect(
@@ -786,10 +658,7 @@ function draw() {
         paddleHeight
     );
 
-    // BALL TRAIL
-
     ballTrail.forEach((point, index) => {
-
         const opacity =
             (index + 1) / (ballTrail.length * 2.2);
 
@@ -806,10 +675,7 @@ function draw() {
         );
 
         ctx.fill();
-
     });
-
-    // BALL
 
     ctx.fillStyle = "#ffffff";
 
@@ -825,40 +691,30 @@ function draw() {
 
     ctx.fill();
 
-    // GOLDEN GOAL EFFECT
-
     if (goldenGoal) {
-
         ctx.fillStyle = "#ffd166";
         ctx.font = "bold 24px Arial";
         ctx.textAlign = "center";
 
         ctx.fillText("GOLDEN GOAL!", W / 2, 35);
-
     }
-
 }
 
 function gameLoop() {
-
     if (!running || paused) return;
 
     const now = performance.now();
 
     if (lastFrameTime !== null) {
-
         timeRemaining -= now - lastFrameTime;
-
     }
 
     lastFrameTime = now;
 
     if (timeRemaining <= 0 && !goldenGoal) {
-
         endTimer();
 
         if (!running) return;
-
     }
 
     updateTimer();
@@ -872,13 +728,11 @@ function gameLoop() {
     updateDashUI();
 
     animationId = requestAnimationFrame(gameLoop);
-
 }
 
-// KEYBOARD
+// KEYBOARD CONTROLS
 
 document.addEventListener("keydown", event => {
-
     keys[event.key] = true;
 
     if (event.repeat) return;
@@ -894,31 +748,25 @@ document.addEventListener("keydown", event => {
     if (["ArrowUp", "ArrowDown", " "].includes(event.key)) {
         event.preventDefault();
     }
-
 });
 
 document.addEventListener("keyup", event => {
-
     keys[event.key] = false;
-
 });
 
 // MOBILE MOVEMENT
 
 function setupMobileButton(id, key) {
-
     const button = document.getElementById(id);
 
     if (!button) return;
 
     button.addEventListener("pointerdown", event => {
-
         event.preventDefault();
 
         keys[key] = true;
 
         button.setPointerCapture(event.pointerId);
-
     });
 
     function release() {
@@ -928,7 +776,6 @@ function setupMobileButton(id, key) {
     button.addEventListener("pointerup", release);
     button.addEventListener("pointercancel", release);
     button.addEventListener("lostpointercapture", release);
-
 }
 
 setupMobileButton("p1up", "w");
@@ -968,67 +815,85 @@ document.getElementById("p2DashMobile").addEventListener(
     () => activateDash(2)
 );
 
-// TOUCH SCREEN
+// MOBILE TOUCH / DRAG CONTROLS
 
-canvas.addEventListener("pointermove", event => {
+let activeCanvasPointers = new Map();
 
-    if (event.pointerType === "mouse") return;
-
+function movePaddleFromTouch(event) {
     const rect = canvas.getBoundingClientRect();
 
     const y = (event.clientY - rect.top) * H / rect.height;
+    const x = (event.clientX - rect.left) * W / rect.width;
 
-    if (event.clientX < rect.left + rect.width / 2) {
+    const newY = Math.max(
+        0,
+        Math.min(H - paddleHeight, y - paddleHeight / 2)
+    );
 
-        player1.y = Math.max(
-            0,
-            Math.min(H - paddleHeight, y - paddleHeight / 2)
-        );
-
+    if (x < W / 2) {
+        player1.y = newY;
     } else if (playMode === "two") {
-
-        player2.y = Math.max(
-            0,
-            Math.min(H - paddleHeight, y - paddleHeight / 2)
-        );
-
+        player2.y = newY;
     }
+}
 
+canvas.addEventListener("pointerdown", event => {
+    if (event.pointerType === "mouse") return;
+
+    event.preventDefault();
+
+    activeCanvasPointers.set(event.pointerId, true);
+
+    canvas.setPointerCapture(event.pointerId);
+
+    movePaddleFromTouch(event);
 });
+
+canvas.addEventListener("pointermove", event => {
+    if (event.pointerType === "mouse") return;
+    if (!activeCanvasPointers.has(event.pointerId)) return;
+
+    event.preventDefault();
+
+    movePaddleFromTouch(event);
+});
+
+function stopCanvasTouch(event) {
+    activeCanvasPointers.delete(event.pointerId);
+}
+
+canvas.addEventListener("pointerup", stopCanvasTouch);
+canvas.addEventListener("pointercancel", stopCanvasTouch);
+canvas.addEventListener("lostpointercapture", stopCanvasTouch);
 
 // MODE SETTINGS
 
 document.getElementById("mode").addEventListener("change", () => {
-
     playMode = document.getElementById("mode").value;
 
     document.getElementById("player2Controls").style.display =
-        playMode === "two" ? "block" : "none";
+        playMode === "two" ? "flex" : "none";
 
     document.getElementById("difficulty").style.display =
         playMode === "two" ? "none" : "inline-block";
 
-    const tournamentInfo = document.getElementById("tournamentInfo");
+    const tournamentInfo =
+        document.getElementById("tournamentInfo");
 
     tournamentInfo.style.display =
         playMode === "tournament" ? "block" : "none";
 
     tournamentRound = 1;
     tournamentActive = false;
-
 });
 
-// START
+// START GAME
 
 document.getElementById("start").addEventListener("click", () => {
-
     if (!running) {
-
         if (playMode === "tournament" && !tournamentActive) {
-
             tournamentRound = 1;
             tournamentActive = true;
-
         }
 
         resetGame();
@@ -1042,24 +907,19 @@ document.getElementById("start").addEventListener("click", () => {
         lastFrameTime = null;
 
         gameLoop();
-
     } else if (paused) {
-
         paused = false;
         lastFrameTime = null;
 
         gameLoop();
-
     }
 
     updatePowerUI();
-
 });
 
 // PAUSE
 
 document.getElementById("pause").addEventListener("click", () => {
-
     if (!running) return;
 
     paused = !paused;
@@ -1071,13 +931,11 @@ document.getElementById("pause").addEventListener("click", () => {
     }
 
     updatePowerUI();
-
 });
 
 // RESTART
 
 document.getElementById("restart").addEventListener("click", () => {
-
     running = false;
     paused = false;
 
@@ -1093,7 +951,6 @@ document.getElementById("restart").addEventListener("click", () => {
     resetGame();
 
     draw();
-
 });
 
 // INITIALIZE

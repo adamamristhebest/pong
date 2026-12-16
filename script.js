@@ -6,7 +6,7 @@ const H = canvas.height;
 
 const paddleWidth = 10;
 const paddleHeight = 55;
-const paddleSpeed = 7; // Slightly faster players
+const paddleSpeed = 9; // Noticeably faster players
 
 let player1 = {
     x: 35,
@@ -77,7 +77,8 @@ function resetGame() {
     resetBall(Math.random() > 0.5 ? 1 : -1);
 
     updateScore();
-    document.getElementById("message").textContent = "First to 5 points wins a round!";
+    document.getElementById("message").textContent =
+        "First to 5 points wins a round!";
 }
 
 function updateScore() {
@@ -117,7 +118,8 @@ function scorePoint(player) {
             return;
         }
 
-        document.getElementById("message").textContent = "Round over! Next round!";
+        document.getElementById("message").textContent =
+            "Round over! Next round!";
     }
 
     updateScore();
@@ -171,7 +173,7 @@ function moveBall() {
         ball.speedY *= -1;
     }
 
-    // Player 1 paddle collision
+    // Player 1 collision
     if (
         ball.speedX < 0 &&
         ball.x <= player1.x + paddleWidth &&
@@ -206,7 +208,7 @@ function moveBall() {
         }
     }
 
-    // Player 2 paddle collision
+    // Player 2 collision
     if (
         ball.speedX > 0 &&
         ball.x + ball.size >= player2.x &&
@@ -280,7 +282,7 @@ function draw() {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Goal openings
+    // Goals
     ctx.strokeStyle = "#00eaff";
     ctx.lineWidth = 3;
 
@@ -341,9 +343,15 @@ canvas.addEventListener("pointermove", (event) => {
     const mode = document.getElementById("mode").value;
 
     if (event.clientX < rect.left + rect.width / 2) {
-        player1.y = Math.max(0, Math.min(H - paddleHeight, y - paddleHeight / 2));
+        player1.y = Math.max(
+            0,
+            Math.min(H - paddleHeight, y - paddleHeight / 2)
+        );
     } else if (mode === "two") {
-        player2.y = Math.max(0, Math.min(H - paddleHeight, y - paddleHeight / 2));
+        player2.y = Math.max(
+            0,
+            Math.min(H - paddleHeight, y - paddleHeight / 2)
+        );
     }
 });
 
@@ -372,17 +380,19 @@ setupMobileButton("p1down", "s");
 setupMobileButton("p2up", "ArrowUp");
 setupMobileButton("p2down", "ArrowDown");
 
-// Show player 2 mobile controls only in two-player mode
+// Player 2 mobile controls
 document.getElementById("mode").addEventListener("change", () => {
     const controls = document.getElementById("player2Controls");
 
     if (controls) {
         controls.style.display =
-            document.getElementById("mode").value === "two" ? "flex" : "none";
+            document.getElementById("mode").value === "two"
+                ? "flex"
+                : "none";
     }
 });
 
-// Start button
+// Start
 document.getElementById("start").addEventListener("click", () => {
     if (!running) {
         resetGame();
@@ -395,7 +405,7 @@ document.getElementById("start").addEventListener("click", () => {
     }
 });
 
-// Pause button
+// Pause
 document.getElementById("pause").addEventListener("click", () => {
     paused = !paused;
 
@@ -404,7 +414,7 @@ document.getElementById("pause").addEventListener("click", () => {
     }
 });
 
-// Restart button
+// Restart
 document.getElementById("restart").addEventListener("click", () => {
     running = false;
     paused = false;
